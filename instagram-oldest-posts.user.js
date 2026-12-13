@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram Oldest Posts (v2.8) — backward date-fill + resilient + UI
 // @namespace    provereno-media
-// @version      2.8
+// @version      2.8.1
 // @description  Collects Instagram profile post history: DOM seeding for initially rendered posts + backward pagination (before/last) to recover their dates + forward pagination (after/first), resilient to failures, dedup by shortcode, with a UI panel.
 // @match        https://www.instagram.com/*
 // @grant        none
@@ -41,7 +41,7 @@
       try {
         if (
           this._igUrl &&
-          this._igUrl.includes("/graphql/query") &&
+          /^\/(?:api\/graphql(?:\/query)?|graphql\/query)\/?$/.test(new URL(this._igUrl, location.href).pathname) &&
           typeof body === "string" &&
           body.includes("PolarisProfilePostsTabContentQuery_connection")
         ) {
@@ -402,7 +402,7 @@
         "position:fixed;bottom:16px;right:16px;z-index:999999;width:340px;background:#111;color:#eee;" +
         "font:12px/1.4 monospace;border-radius:10px;padding:10px;box-shadow:0 4px 20px rgba(0,0,0,.5)";
       el.innerHTML = `
-        <div style="font-weight:bold;margin-bottom:6px">IG Oldest Posts v2.8</div>
+        <div style="font-weight:bold;margin-bottom:6px">IG Oldest Posts v2.8.1</div>
         <div id="ig-status" style="margin-bottom:6px">Status: idle</div>
         <div id="ig-progress" style="margin-bottom:6px">Pages: 0 · Posts: 0</div>
         <div id="ig-domcount" style="margin-bottom:6px;color:#9ad">DOM seed: not scanned</div>
