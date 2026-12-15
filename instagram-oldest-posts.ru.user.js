@@ -97,15 +97,15 @@
       } catch {
         href = a.getAttribute("href") || "";
       }
-      const m = href.match(/\/(?:p|reel)\/([^/?#]+)/);
+      const m = href.match(/\/(p|reel)\/([^/?#]+)/);
       if (!m) return;
-      const code = m[1];
+      const type = m[1]; const code = m[2];
       if (!seen.has(code)) {
         seen.set(code, {
           code,
           id: null,
           taken_at: null,
-          url: "https://www.instagram.com/p/" + code + "/",
+          url: `https://www.instagram.com/${type}/${code}/`,
         });
       }
     });
@@ -201,7 +201,7 @@
       code: e.node.code,
       id: e.node.id,
       taken_at: e.node.taken_at || null,
-      url: "https://www.instagram.com/p/" + e.node.code + "/",
+      url: `https://www.instagram.com/${e.node.product_type === "clips" ? "reel" : "p"}/${e.node.code}/`,
     }));
   }
 
@@ -240,7 +240,7 @@
         const backward = await fetchBackwardDates(req, headers, fullParams, originalAfterCursor, needCount, useMinimalBody);
         if (backward.length) {
           const byCode = new Map(backward.map((p) => [p.code, p]));
-          posts = posts.map((p) => (!p.taken_at && byCode.has(p.code) ? { ...p, ...byCode.get(p.code) } : p));
+          posts = posts.map((p) =>     !p.taken_at && byCode.has(p.code)         ? { ...p, ...byCode.get(p.code), url: p.url }         : p );
           const filled = posts.filter((p) => p.taken_at).length;
           IGTool.log(`Обратная пагинация вернула ${backward.length} постов. Дат теперь у ${filled} из ${posts.length}.`, "ok");
         } else {
@@ -307,7 +307,7 @@
           code: n.code,
           id: n.id,
           taken_at: n.taken_at || null,
-          url: "https://www.instagram.com/p/" + n.code + "/",
+          url: `https://www.instagram.com/${n.product_type === "clips" ? "reel" : "p"}/${n.code}/`,
         });
       }
 
